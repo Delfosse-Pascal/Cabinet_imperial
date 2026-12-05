@@ -1,0 +1,269 @@
+/* =========================================================
+   Cabinet impérial — charte Napoléon III / néogothique
+   Ivoire, bordeaux, vert Empire, or vieilli, brun encre.
+   Hors ligne : polices système, aucun fichier distant requis.
+   Couleurs critiques verrouillées (!important) contre les feuilles distantes.
+   Ratios vérifiés : voir tests.html (section contraste).
+   ========================================================= */
+
+:root {                 /* thème sombre (par défaut) : le cabinet à la lueur des lampes */
+  --bg: #1A1214;
+  --bg2: #221719;
+  --card: #2A1E22;
+  --field: #140E10;
+  --ink: #F1E6CC;
+  --muted: #BFAF95;
+  --acc: #E59AA4;       /* bordeaux éclairci */
+  --lnk: #8FC9A8;       /* vert Empire éclairci */
+  --or: #D4AF5A;
+  --line: #8A6A1F;
+  --btn: #D4AF5A; --btn-ink: #1A1214;
+  --motif: #D4AF5A; --motif-op: .10;
+  --ui: Garamond, "EB Garamond", "Palatino Linotype", Palatino, "Iowan Old Style", Georgia, serif;
+  --ui-size: 1.08rem;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {  /* thème clair : le salon en plein jour */
+  --bg: #F6EFDF;
+  --bg2: #EFE5CF;
+  --card: #EADFC6;
+  --field: #FFFBF2;
+  --ink: #2B1B12;
+  --muted: #5A4636;
+  --acc: #6E1423;
+  --lnk: #1F4D3A;
+  --or: #6B4E0E;
+  --line: #B8975A;
+  --btn: #6E1423; --btn-ink: #F6EFDF;
+  --motif: #6B4E0E; --motif-op: .10;
+  color-scheme: light;
+}
+:root[data-theme="sepia"] {  /* entre les deux : parchemin vieilli, lumière de fin d'après-midi */
+  --bg: #C9B48E;
+  --bg2: #BCA57C;
+  --card: #D8C7A4;
+  --field: #EADDC2;
+  --ink: #1E130C;
+  --muted: #3B2A1C;
+  --acc: #5C0E1B;
+  --lnk: #143829;
+  --or: #4A3408;
+  --line: #7A5E2A;
+  --btn: #3B1E14; --btn-ink: #F2E6CC;
+  --motif: #4A3408; --motif-op: .13;
+  color-scheme: light;
+}
+:root[data-font="1"] { --ui: "Palatino Linotype", "Book Antiqua", Palatino, serif; --ui-size: 1.02rem; }
+:root[data-font="2"] { --ui: Constantia, Georgia, serif; --ui-size: 1.05rem; }
+:root[data-font="3"] { --ui: Georgia, "Times New Roman", serif; --ui-size: 1rem; }
+:root[data-font="4"] { --ui: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; --ui-size: 1rem; }       /* police lisible */
+:root[data-font="5"] { --ui: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; --ui-size: 1.25rem; }    /* grande taille */
+
+* { box-sizing: border-box; }
+/* fond porté par <html> ; <body> transparent pour laisser voir le calque des motifs (z-index -1) */
+html {
+  background-color: var(--bg) !important; color: var(--ink) !important;
+  /* damas très pâle : décor seulement */
+  background-image: radial-gradient(circle at 50% 50%, rgba(212, 175, 90, .05) 2px, transparent 3px),
+                    radial-gradient(circle at 0 0, rgba(212, 175, 90, .04) 6px, transparent 7px) !important;
+  background-size: 28px 28px, 56px 56px !important;
+}
+body {
+  margin: 0;
+  background: transparent !important; color: var(--ink) !important;
+  font-family: var(--ui) !important;
+  font-size: var(--ui-size) !important;
+  line-height: 1.5;
+}
+
+/* ---------- Motifs flottants (ogive, rosace, quadrilobe, abeille impériale, couronne, N couronné, pinacle, console, balustre, fleuron,
+   arc-boutant, trèfle, chapiteau, lanterne, pendule, ferronnerie, vitrail, voûte d'ogives, miroir, aigle impérial, feston) ----------
+   Opacité appliquée une seule fois au calque : deux motifs qui se croisent ne foncent pas le fond. */
+.motifs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; color: var(--motif); opacity: var(--motif-op); }
+.motifs svg { position: absolute; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; animation: flotte 30s ease-in-out infinite; }
+@keyframes flotte {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33% { transform: translate(22px, -30px) rotate(5deg); }
+  66% { transform: translate(-18px, -12px) rotate(-4deg); }
+}
+a { color: var(--lnk) !important; }
+h1, h2, h3 { font-family: "Palatino Linotype", "Book Antiqua", Palatino, "Iowan Old Style", Georgia, serif; color: var(--acc) !important; line-height: 1.2; }
+h2 { margin: 0 0 .6rem; font-size: 1.45rem; }
+h3 { margin: 1rem 0 .4rem; font-size: 1.15rem; color: var(--or) !important; }
+.muted, small { color: var(--muted) !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 100000; padding: 8px 14px; background: var(--btn) !important; color: var(--btn-ink) !important; }
+.skip:focus { top: 8px; }
+:focus-visible { outline: 3px solid var(--lnk) !important; outline-offset: 2px; }
+
+/* ---------- En-tête + barre d'outils (une ligne, centrée) ---------- */
+header { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 16px auto 6px; padding: 0 16px; }
+.toolbar {
+  display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 8px;
+  margin: 0 auto; padding: 7px 10px; max-width: 100%;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, #2a1a1e, #120b0d) !important;
+  box-shadow: 0 3px 0 -1px #D4AF5A, 0 10px 24px rgba(0, 0, 0, .45);
+}
+.tb-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 0 !important; padding: 9px 18px !important;
+  border: none !important; border-radius: 999px !important;
+  font: inherit !important; font-size: 1rem !important; font-weight: 600 !important;
+  white-space: nowrap; text-decoration: none !important; cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.tb-btn:hover { transform: translateY(-2px); box-shadow: 0 0 0 3px rgba(212, 175, 90, .35); }
+.tb-font { background: #D4AF5A !important; color: #1A1214 !important; }
+.tb-home { background: #F6EFDF !important; color: #2B1B12 !important; }
+.tb-theme { background: #1F4D3A !important; color: #F6EFDF !important; }
+@media (max-width: 600px) {
+  .toolbar { gap: 4px; padding: 4px 6px; }
+  .tb-btn { padding: 8px 11px !important; font-size: .9rem !important; }
+  .tb-label { display: none; }
+}
+
+/* ---------- Titre : cartouche sous arc brisé ---------- */
+.cartouche { text-align: center; margin: 4px auto 0; padding: 0 16px; }
+.cartouche svg { display: block; margin: 0 auto -6px; width: min(420px, 90%); height: auto; color: var(--or); }
+.cartouche h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.6rem); letter-spacing: .04em; }
+.cartouche p { margin: 2px 0 0; color: var(--muted) !important; font-style: italic; }
+
+/* ---------- Onglets ---------- */
+nav.onglets { max-width: 1180px; margin: 14px auto 0; padding: 0 16px; }
+nav.onglets [role="tablist"] {
+  display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px;
+  border-bottom: 3px double var(--line);
+}
+nav.onglets [role="tab"] {
+  flex: 0 0 auto; padding: 9px 16px; border: 1px solid var(--line); border-bottom: none;
+  border-radius: 12px 12px 0 0;
+  background: var(--bg2) !important; color: var(--ink) !important;
+  font: inherit; cursor: pointer;
+}
+nav.onglets [role="tab"][aria-selected="true"] { background: var(--btn) !important; color: var(--btn-ink) !important; font-weight: 700; }
+
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; }
+[role="tabpanel"]:focus { outline: none; }
+
+/* ---------- Cartes, grilles ---------- */
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.card {
+  background: var(--card) !important; color: var(--ink) !important;
+  border: 1px solid var(--line); border-top: 3px double var(--line);
+  border-radius: 6px; padding: 12px 14px;
+}
+.card h3 { margin-top: 0; }
+.card ul { margin: 0; padding-left: 1.1rem; }
+.big { font-size: 1.6rem; font-weight: 700; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.row > .spacer { flex: 1; }
+
+/* ---------- Boutons et champs ---------- */
+button.b, a.b, label.b {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 7px 14px; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--btn) !important; color: var(--btn-ink) !important;
+  font: inherit; font-size: .95em; text-decoration: none; cursor: pointer;
+}
+.b.b2 { background: var(--bg2) !important; color: var(--ink) !important; }
+button.b[aria-pressed="true"] { background: var(--lnk) !important; color: var(--bg) !important; font-weight: 700; }
+button.mini { padding: 3px 8px; font-size: .85em; }
+input, select, textarea {
+  font: inherit; font-size: .95em; padding: 6px 8px;
+  background: var(--field) !important; color: var(--ink) !important;
+  border: 1px solid var(--line); border-radius: 4px; max-width: 100%;
+}
+label { color: var(--ink) !important; }
+fieldset { border: 1px solid var(--line); border-radius: 6px; }
+
+/* ---------- Tableaux ---------- */
+/* position: relative : sinon un texte .sr (position absolue) sort de la zone défilante et élargit toute la page sur iPhone */
+.tbl { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 8px 0; }
+/* style.css distant impose table { background: #fff } : texte ivoire invisible en thème sombre → fond verrouillé */
+table { border-collapse: collapse; width: 100%; font-size: .95em; background-color: var(--bg) !important; color: var(--ink) !important; }
+tr, tbody, thead { background-color: transparent !important; }
+th, td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; color: var(--ink) !important; background-color: transparent !important; }
+th { background: var(--card) !important; color: var(--acc) !important; }
+th button { all: unset; cursor: pointer; color: var(--acc) !important; font-weight: 700; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.num.cout { white-space: normal; } /* détail du coût auto : la source passe à la ligne sur petit écran */
+td.num.cout strong { white-space: nowrap; }
+table.cout { table-layout: fixed; }
+table.cout th { width: 55%; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: break-word; }
+table.cout td { overflow-wrap: anywhere; }
+table.cout .badge { white-space: normal; }
+tr.diff td { background: var(--bg2) !important; }
+.badge { display: inline-block; margin: 1px 2px; padding: 0 6px; border: 1px solid var(--acc); border-radius: 10px; color: var(--acc) !important; background: var(--bg) !important; font-size: .82em; white-space: nowrap; }
+.badge.ok { border-color: var(--lnk); color: var(--lnk) !important; }
+
+/* ---------- Avertissements ---------- */
+.avert { border: 2px solid var(--acc); border-left-width: 8px; border-radius: 6px; padding: 8px 12px; background: var(--card) !important; color: var(--ink) !important; }
+.alertes { list-style: none; padding: 0; margin: 0 0 14px; }
+.alertes li { margin: 4px 0; padding: 6px 10px; border-left: 6px solid var(--acc); background: var(--card) !important; color: var(--ink) !important; }
+
+/* ---------- Jauge d'épargne (élément graphique : contraste ≥ 3:1 dans les 3 thèmes) ---------- */
+.jauge { height: 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg2) !important; overflow: hidden; }
+.jauge span { display: block; height: 100%; background: var(--lnk) !important; }
+
+/* ---------- Agenda ---------- */
+.cal-mois { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.cal-mois .jn { text-align: center; font-weight: 700; color: var(--or) !important; }
+.cal-mois .j, .cal-sem .j {
+  min-height: 88px; padding: 4px; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--card) !important; color: var(--ink) !important; font-size: .85em; overflow: hidden;
+}
+.cal-mois .j.hors { background: var(--bg2) !important; color: var(--muted) !important; }
+.cal-mois .j.auj, .cal-sem .j.auj { outline: 3px solid var(--or); outline-offset: -3px; }
+.j > button.num { all: unset; cursor: pointer; font-weight: 700; color: var(--ink) !important; }
+.it { display: block; width: 100%; margin: 2px 0; padding: 1px 4px; border: none; border-left: 3px solid var(--acc); text-align: left; font: inherit; font-size: .95em; background: var(--bg) !important; color: var(--ink) !important; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.it.tache { border-left-color: var(--lnk); }
+.it.fait { text-decoration: line-through; }
+.cal-sem { display: grid; grid-template-columns: repeat(7, minmax(130px, 1fr)); gap: 4px; overflow-x: auto; }
+.cal-an { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.cal-an table { font-size: .8em; }
+.cal-an td, .cal-an th { padding: 1px 3px; text-align: center; border: none; }
+.cal-an td button { all: unset; cursor: pointer; padding: 0 3px; color: var(--ink) !important; }
+.cal-an td.occ button { font-weight: 700; text-decoration: underline; color: var(--acc) !important; }
+@media (max-width: 700px) { .cal-mois .j { min-height: 54px; } .cal-mois .it { font-size: .8em; } }
+
+/* ---------- Barres (graphiques SVG) ---------- */
+svg.barres text { fill: var(--ink); font-size: 12px; font-family: Arial, sans-serif; }
+svg.barres rect.p { fill: var(--line); }
+svg.barres rect.r { fill: var(--acc); }
+
+/* ---------- Dialogue (formulaires) ---------- */
+dialog {
+  width: min(560px, calc(100% - 32px)); max-height: calc(100vh - 40px); overflow: auto;
+  border: 2px solid var(--line); border-radius: 8px; padding: 16px 18px;
+  background: var(--card) !important; color: var(--ink) !important;
+}
+dialog::backdrop { background: rgba(0, 0, 0, .6); }
+dialog .f { display: grid; grid-template-columns: 1fr; gap: 3px; margin: 7px 0; }
+dialog .f input:not([type="checkbox"]), dialog .f select, dialog .f textarea { width: 100%; }
+
+/* ---------- Toast ---------- */
+#toast { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 99990; max-width: min(380px, calc(100% - 32px)); }
+#toast div { margin-top: 8px; padding: 10px 14px; border: 2px solid var(--or); border-radius: 6px; background: var(--card) !important; color: var(--ink) !important; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); }
+
+/* « Réduire les animations » : tout est figé, motifs compris. */
+:root[data-calme] *, :root[data-calme] *::before, :root[data-calme] *::after { animation: none !important; transition: none !important; }
+
+/* ---------- Écrans tactiles (iPhone, Android) ---------- */
+@media (pointer: coarse) {
+  /* Safari iOS zoome sur tout champ dont le texte fait moins de 16 px */
+  input, select, textarea { font-size: max(16px, .95em) !important; }
+  /* cibles au doigt : 44 px recommandés par Apple */
+  button.b, a.b, nav.onglets [role="tab"], .tb-btn { min-height: 44px; }
+  button.mini { min-height: 40px; padding: 6px 12px; }
+  .it { padding: 6px 6px; }
+  .cal-an td button, .j > button.num { display: inline-block; min-width: 32px; min-height: 32px; text-align: center; line-height: 32px; }
+  input[type="checkbox"] { width: 24px; height: 24px; }
+  .tb-btn:hover { transform: none; }
+  th button { display: inline-block; padding: 10px 2px; }
+  .card a { display: inline-block; padding: 12px 0; }
+}
+
+@media print {
+  header, nav.onglets, .motifs, .row button { display: none !important; }
+}

@@ -1,0 +1,61 @@
+﻿CABINET IMPÉRIAL — ALERTES VERS LE GSM, MÊME PAGE FERMÉE
+=========================================================
+
+Principe
+--------
+Le Cabinet remet la liste de vos rappels (rendez-vous avec rappel, factures à payer
+demain, tâches du jour) à un petit service qui tourne sur ce PC. À l'heure dite, ce
+service envoie le rappel à l'application ntfy de votre GSM (iPhone ou Android).
+
+- Le service n'écoute que sur ce PC (127.0.0.1) : il est invisible depuis le réseau.
+- Le sujet ntfy et le jeton sont créés au hasard et gardés dans
+  %LOCALAPPDATA%\CabinetImperial\config.json, jamais dans le site.
+- Messages neutres par défaut (« Rappel : rendez-vous à 15:00 »), jamais de montant.
+- Limite : il faut que le PC soit allumé et votre session ouverte. Un rappel manqué de
+  plus de 6 heures (PC éteint) n'est plus envoyé.
+- Sur le serveur public ntfy.sh, le sujet fait office de mot de passe : ne le
+  partagez pas. Les messages transitent par ce serveur.
+
+Emplacement
+-----------
+Le Cabinet et ce service fonctionnent depuis  P:\Public Folder\Cabinet_imperial
+(site : index.html ; service : sous-dossier « service »).
+À l'ouverture de session, la tâche planifiée attend jusqu'à 10 minutes que pCloud
+ait monté le lecteur P:, puis lance le service.
+Ces fichiers sont lisibles en ligne (dossier public) : ils ne contiennent aucun secret.
+Le sujet ntfy et le jeton restent sur ce PC, dans %LOCALAPPDATA%\CabinetImperial.
+
+Le plus simple : Alertes-GSM.bat
+--------------------------------
+Double-cliquez sur « Alertes-GSM.bat » : un menu affiche l'état du service et propose
+  1. Démarrer le service maintenant
+  2. Installer (démarrage automatique à chaque ouverture de session)
+  3. Afficher le sujet ntfy et le jeton
+  4. Envoyer un message test au GSM
+  5. Arrêter le service
+  6. Désinstaller
+  7. Ouvrir le journal
+Gardez-le dans ce dossier, à côté de cabinet-alertes.ps1.
+Commandes directes possibles : Alertes-GSM.bat test   (ou demarrer, infos, etat, arreter…)
+
+Installation (une fois)
+-----------------------
+1. Clic droit sur « installer-alertes.ps1 » → « Exécuter avec PowerShell ».
+   Il crée la tâche planifiée « Cabinet impérial - alertes » (lancement à chaque
+   ouverture de session, sans droits administrateur) et affiche le SUJET et le JETON.
+2. Sur le GSM : installez l'application gratuite « ntfy » (App Store ou Play Store),
+   touchez « + » et abonnez-vous au SUJET affiché.
+3. Dans le Cabinet, onglet Alertes : collez le JETON, puis touchez
+   « Message test réel vers le GSM ».
+
+Revoir le sujet et le jeton
+---------------------------
+powershell -ExecutionPolicy Bypass -File cabinet-alertes.ps1 -Infos
+
+Désinstaller
+------------
+Clic droit sur « desinstaller-alertes.ps1 » → « Exécuter avec PowerShell ».
+
+Journal
+-------
+%LOCALAPPDATA%\CabinetImperial\journal.log (envois, refus, erreurs).

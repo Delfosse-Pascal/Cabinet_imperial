@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cabinet impérial</title>
+<script>try{var d=document.documentElement;d.setAttribute('data-theme',localStorage.getItem('theme')||'dark');d.setAttribute('data-font',localStorage.getItem('cabinet.font')||'0')}catch(x){}</script>
+<link rel="canonical" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/">
+<link rel="icon" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/favicondepascal.png" type="image/png">
+<link rel="icon" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/favicondepascal.ico" type="image/x-icon">
+<link rel="stylesheet" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/style.css">
+<link rel="stylesheet" href="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/basedusite.css">
+<script src="https://filedn.eu/llN3kr5vmyEBPIWCwFj3O6h/Site_Web/script.js"></script>
+<link rel="stylesheet" href="assets/cabinet.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header>
+  <div class="toolbar" role="toolbar" aria-label="Barre d'outils">
+    <button type="button" class="tb-btn tb-font" data-action="font" title="Changer la police">Aa <span class="tb-label">Police</span></button>
+    <a class="tb-btn tb-home" href="#accueil" title="Retour au tableau de bord">⌂ <span class="tb-label">Accueil</span></a>
+    <button type="button" class="tb-btn tb-theme" data-action="theme" title="Changer de thème : sombre, sépia, clair">◐ <span class="tb-label">Thème</span></button>
+  </div>
+</header>
+
+<div class="cartouche">
+  <svg viewBox="0 0 420 46" aria-hidden="true"><path d="M10 44 H150 Q175 44 190 22 Q210 -6 230 22 Q245 44 270 44 H410" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M196 30 Q210 8 224 30" fill="none" stroke="currentColor"/><circle cx="210" cy="34" r="3" fill="currentColor"/><circle cx="30" cy="44" r="2.5" fill="currentColor"/><circle cx="390" cy="44" r="2.5" fill="currentColor"/></svg>
+  <h1>Cabinet impérial</h1>
+  <p>Agenda, finances et carnet de veille — données conservées sur cet appareil</p>
+</div>
+
+<nav class="onglets" aria-label="Modules">
+  <div role="tablist" id="tabs">
+    <button role="tab" id="t-accueil" aria-controls="accueil">Tableau de bord</button>
+    <button role="tab" id="t-agenda" aria-controls="agenda">Agenda &amp; tâches</button>
+    <button role="tab" id="t-temps" aria-controls="temps">Temps</button>
+    <button role="tab" id="t-finances" aria-controls="finances">Finances</button>
+    <button role="tab" id="t-affaires" aria-controls="affaires">Bonnes affaires</button>
+    <button role="tab" id="t-comparateur" aria-controls="comparateur">Comparateur</button>
+    <button role="tab" id="t-lieux" aria-controls="lieux">Antiquaires &amp; brocantes</button>
+    <button role="tab" id="t-alertes" aria-controls="alertes">Alertes</button>
+    <button role="tab" id="t-parametres" aria-controls="parametres">Paramètres</button>
+  </div>
+</nav>
+
+<main id="contenu">
+  <section role="tabpanel" id="accueil" aria-labelledby="t-accueil" tabindex="-1" hidden></section>
+  <section role="tabpanel" id="agenda" aria-labelledby="t-agenda" tabindex="-1" hidden></section>
+  <section role="tabpanel" id="temps" aria-labelledby="t-temps" tabindex="-1" hidden></section>
+  <section role="tabpanel" id="finances" aria-labelledby="t-finances" tabindex="-1" hidden></section>
+  <section role="tabpanel" id="affaires" aria-labelledby="t-affaires" tabindex="-1" hidden></section>
+  <section role="tabpanel" id="comparateur" aria-labelledby="t-comparateur" tabindex="-1" hidden></section>
+  <section role="tabpanel" id="lieux" aria-labelledby="t-lieux" tabindex="-1" hidden></section>
+  <section role="tabpanel" id="alertes" aria-labelledby="t-alertes" tabindex="-1" hidden></section>
+  <section role="tabpanel" id="parametres" aria-labelledby="t-parametres" tabindex="-1" hidden></section>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlg-form"></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/core.js"></script>
+<script src="assets/cp-be.js"></script>
+<script src="assets/agenda.js"></script>
+<script src="assets/temps.js"></script>
+<script src="assets/finances.js"></script>
+<script src="assets/affaires.js"></script>
+<script src="assets/lieux.js"></script>
+<script src="assets/accueil.js"></script>
+<script>C.start();</script>
+</body>
+</html>

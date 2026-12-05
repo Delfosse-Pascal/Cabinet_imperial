@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cabinet impérial — autocontrôle</title>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'dark')}catch(x){}</script>
+<link rel="stylesheet" href="assets/cabinet.css">
+</head>
+<body>
+<main>
+<h1>Autocontrôle du Cabinet</h1>
+<p class="muted">Vérifie les calculs (montants, dates, récurrences, export) et le contraste des couleurs dans les trois thèmes. Ne lit ni ne modifie vos données.</p>
+<div id="res"></div>
+</main>
+<div hidden><section id="accueil"></section><section id="agenda"></section><section id="temps"></section><section id="lieux"></section><section id="finances"></section><section id="affaires"></section><section id="comparateur"></section><section id="alertes"></section><section id="parametres"></section></div>
+<dialog id="dlg"><form id="dlg-form"></form></dialog><div id="toast"></div>
+<script src="assets/core.js"></script>
+<script src="assets/cp-be.js"></script>
+<script src="assets/agenda.js"></script>
+<script src="assets/temps.js"></script>
+<script src="assets/finances.js"></script>
+<script src="assets/affaires.js"></script>
+<script src="assets/lieux.js"></script>
+<script src="assets/accueil.js"></script>
+<script>
+(function () {
+  C.save = function () {};          // jamais d'écriture pendant les tests
+  C.db = C.fresh();                 // base vide, en mémoire seulement
+  var ok = 0, ko = [];
+  function eq(nom, a, b) { if (JSON.stringify(a) === JSON.stringify(b)) ok++; else ko.push(nom + ' : obtenu ' + JSON.stringify(a) + ', attendu ' + JSON.stringify(b)); }
+
+  eq('montant 12,50', C.parseMoney('12,50'), 1250);
+  eq('montant 1.234,56 €', C.parseMoney('1.234,56 €'), 123456);
+  eq('montant 1 234,5', C.parseMoney('1 234,5'), 123450);
+  eq('montant 1234.5', C.parseMoney('1234.5'), 123450);
+  eq('montant vide', C.parseMoney(''), null);
+  eq('montant illisible', Number.isNaN(C.parseMoney('abc')), true);
+  eq('0,1 + 0,2 en centimes', C.parseMoney('0,1') + C.parseMoney('0,2'), 30);
+  eq('31 janv + 1 mois', C.addMoisJour('2026-01-31', 1), '2026-02-28');
+  eq('31 janv + 3 mois', C.addMoisJour('2026-01-31', 3), '2026-04-30');
+  eq('15 déc + 1 mois', C.addMoisJour('2026-12-15', 1), '2027-01-15');
+  eq('semaine ISO 1/1/2026', C.isoWeek(new Date(2026, 0, 1)), 1);
+  eq('semaine ISO 27/10/2026', C.isoWeek(new Date(2026, 9, 27)), 44);
+  eq('semaine ISO 31/12/2024', C.isoWeek(new Date(2024, 11, 31)), 1);
+  eq('jours entre dates (heure d\'été)', C.diffDays('2026-03-28', '2026-03-30'), 2);
+  var ev = { date: '2026-01-31', rec: 'mois' };
+  eq('récurrence mensuelle le 31 : saute février', C.occurs(ev, '2026-02-28'), false);
+  eq('récurrence mensuelle le 31 : mars', C.occurs(ev, '2026-03-31'), true);
+  eq('récurrence hebdo', C.occurs({ date: '2026-10-06', rec: 'semaine' }, '2026-10-27'), true);
+  eq('récurrence hebdo, mauvais jour', C.occurs({ date: '2026-10-06', rec: 'semaine' }, '2026-10-28'), false);
+  eq('récurrence finie', C.occurs({ date: '2026-10-01', rec: 'jour', recFin: '2026-10-10' }, '2026-10-11'), false);
+  eq('avant la 1re date', C.occurs({ date: '2026-10-01', rec: 'jour' }, '2026-09-30'), false);
+  eq('29 février annuel', C.occurs({ date: '2024-02-29', rec: 'an' }, '2025-02-28'), false);
+  eq('médiane paire', C.median([4, 1, 3, 2]), 3);
+  eq('médiane vide', C.median([]), null);
+  eq('CSV échappement', C.csv([['a;b', 'dit "oui"', '12,5']]), '﻿"a;b";"dit ""oui""";12,5');
+  eq('variation de prix', C.varPrix({ hist: [{ d: '2026-10-01', p: 10000 }, { d: '2026-10-20', p: 8500 }] }), -15);
+  eq('variation sans 2e relevé', C.varPrix({ hist: [{ d: '2026-10-01', p: 10000 }] }), null);
+  eq('variation, prix ajouté ensuite', C.varPrix({ hist: [{ d: '2026-10-01', p: null }, { d: '2026-10-02', p: 500 }] }), null);
+  eq('source 2ememain', C.source('https://www.2ememain.be/v/antiquites/123'), '2ememain');
+  eq('source inconnue', C.source('https://exemple.be/x'), 'exemple.be');
+  eq('statut facture payée', C.statutFacture({ payee: true, ech: '2020-01-01' }), 'payée');
+  C.db.mvts = [{ type: 'dep', date: '2026-10-03', montant: 1999, cat: 'Alimentation' }, { type: 'dep', date: '2026-10-04', montant: 1, cat: 'Alimentation' },
+    { type: 'rev', date: '2026-10-01', montant: 200000, cat: 'Salaire' }, { type: 'dep', date: '2026-09-30', montant: 500, cat: 'Loisirs' }];
+  eq('totaux du mois', C.totaux('2026-10'), { rev: 200000, dep: 2000, cats: { Alimentation: 2000 } });
+  eq('totaux de l\'année', C.totaux('2026').dep, 2500);
+  C.db.events = [{ id: 'x1', titre: 'Dentiste, contrôle; annuel', date: '2026-11-03', debut: '10:00', fin: '10:30', rec: 'an', rappel: 60, lieu: 'Namur',
+    note: 'Une note assez longue pour dépasser soixante-quinze caractères et obliger le pliage des lignes ICS.' }];
+  var ics = C.ics();
+  eq('ICS : en-tête', ics.indexOf('BEGIN:VCALENDAR\r\nVERSION:2.0') === 0, true);
+  eq('ICS : échappement', ics.indexOf('SUMMARY:Dentiste\\, contrôle\\; annuel') > 0, true);
+  eq('ICS : récurrence', ics.indexOf('RRULE:FREQ=YEARLY') > 0, true);
+  eq('ICS : rappel', ics.indexOf('TRIGGER:-PT60M') > 0, true);
+  eq('ICS : lignes ≤ 75', ics.split('\r\n').every(function (l) { return l.length <= 75; }), true);
+  C.db.annonces = [{ id: 'a', cat: 'bijoux', titre: 'Bague', etat: 'non renseigné', hist: [{ d: '2026-10-01', p: 5000 }], x: {} }];
+  eq('indice : jamais « bonne affaire »', /bonne affaire/i.test(C.indice(C.db.annonces[0])), false);
+  eq('indice : trop peu de relevés', /Trop peu de relevés/.test(C.indice(C.db.annonces[0])), true);
+
+  /* ---------- Automobile ---------- */
+  var auto = { id: 'v1', cat: 'automobile', titre: 'Golf', hist: [{ d: '2026-10-01', p: 800000 }],
+    x: { km: 120000, carpass: 'oui', carpass_km: 125000, ct_date: C.addDays(C.today(), -10), euro: 'Euro 6', entretien: 'oui' },
+    cout: { tmc: 50000, immat: 3000, repar: null, assur: 60000, taxe: 25000, entretien: 40000, kmAn: 15000, conso: 6, prixCarb: 175, ans: 3 } };
+  var k = C.coutAuto(auto), vig = C.vigilanceAuto(auto);
+  eq('auto : carburant 15 000 km × 6 L × 1,75 €', k.lignes[6].v, 157500);
+  eq('auto : coût de la 1re année', k.an1, 800000 + 53000 + 125000 + 157500);
+  eq('auto : coût sur 3 ans', k.nAns, 800000 + 53000 + 3 * (125000 + 157500));
+  eq('auto : ligne vide = total partiel, jamais estimée', k.manquants, ['réparations / remise en état prévues']);
+  eq('auto : prix du vendeur jamais modifié', C.prixActuel(auto), 800000);
+  eq('auto : compteur sous le Car-Pass signalé', vig.some(function (t) { return /inférieur au dernier relevé du Car-Pass/.test(t); }), true);
+  eq('auto : contrôle technique récent non signalé', vig.some(function (t) { return /contrôle technique/i.test(t); }), false);
+  eq('auto : sans aucune donnée, tout est partiel', C.coutAuto({ hist: [] }).manquants.length, 8);
+  eq('auto : Car-Pass absent signalé', C.vigilanceAuto({ x: { carpass: 'non' }, hist: [] }).some(function (t) { return /Car-Pass non fourni/.test(t); }), true);
+  eq('auto : jamais « bonne affaire »', /bonne affaire/i.test(C.indice(auto)), false);
+
+  var bxl = C.geo('1000'), nam = C.geoTexte('5000 Namur');
+  eq('code postal 1000', bxl && bxl.nom, 'Bruxelles');
+  eq('ville seule « liège »', (C.geoTexte('liège') || {}).cp, '4000');
+  eq('code inconnu', C.geo('9999', ''), null);
+  eq('Bruxelles–Namur ≈ 55 km à vol d’oiseau', Math.abs(C.km(bxl, nam) - 55) < 3, true);
+  C.db.params.ville = '5000';
+  eq('distance saisie prioritaire', C.distance({ dist: 12, cp: '1000' }).txt, '12 km (saisie)');
+  eq('distance calculée', /^≈ \d+ km à vol d’oiseau$/.test(C.distance({ cp: '1000' }).txt), true);
+  eq('lieu inconnu → pas de distance', C.distance({ ville: 'Atlantide' }), null);
+
+  /* ---------- Temps ---------- */
+  eq('heure 09:30 en minutes', C.hm('09:30'), 570);
+  eq('durée 90 min', C.duree(90), '1 h 30');
+  eq('blocs protégés', C.blocs('12:00-13:00, mauvais, 19:00-20:00'), [[720, 780], [1140, 1200]]);
+  C.db.params.dispoDebut = '08:00'; C.db.params.dispoFin = '12:00'; C.db.params.blocs = '10:00-10:30';
+  C.db.events = [{ id: 'r1', titre: 'Kiné', date: '2030-01-07', debut: '09:00', fin: '09:30', rec: 'non' }, { id: 'r2', titre: 'Appel', date: '2030-01-07', debut: '11:00', rec: 'non' }];
+  var lib = C.libre('2030-01-07');
+  eq('temps libre : plage − bloc − rendez-vous', lib.libres, [[480, 540], [570, 600], [630, 660]]);
+  eq('rendez-vous sans fin compté 1 h', lib.sansFin, 1);
+  eq('temps libre total', lib.dispo, 120);
+  C.db.tasks = [1, 2, 3].map(function (i) { return { id: 'x' + i, titre: 'T' + i, statut: 'fait', estim: 60, reel: 90 }; });
+  eq('facteur prévu / réel (60 → 90 min)', C.facteurTemps().f, 1.5);
+  C.db.tasks = C.db.tasks.slice(0, 2);
+  eq('facteur neutre sous 3 tâches', C.facteurTemps().fiable, false);
+
+  /* ---------- Épargne et crédit ---------- */
+  eq('épargne à 0 % : 12 × 100 €', C.valeurFuture(0, 10000, 0, 12), 120000);
+  eq('1 000 € à 12 % par an pendant 1 an', C.valeurFuture(100000, 0, 12, 12), 112000);
+  eq('crédit sans intérêt : 10 000 € / 10 mois', C.mensualite(1000000, 0, 10, 'equiv'), 100000);
+  eq('crédit 1 000 € à 12 %/12 sur 12 mois', C.mensualite(100000, 12, 12, 'simple'), 8885);
+  var am = C.amortissement(1000000, 6, 60, 'equiv');
+  eq('amortissement : capital total = montant', am.reduce(function (s, r) { return s + r.capital; }, 0), 1000000);
+  eq('amortissement : reste dû final', am[am.length - 1].reste, 0);
+  eq('mois entre deux dates', [C.moisEntre('2026-01-15', '2026-04-15'), C.moisEntre('2026-01-15', '2026-04-14')], [3, 2]);
+
+  /* ---------- Antiquaires et brocantes ---------- */
+  var osm = C.lireOverpass({ elements: [
+    { type: 'node', id: 1, lat: 50.46, lon: 4.86, tags: { shop: 'antiques', name: 'Au Vieux Namur', 'addr:street': 'Rue de Fer', 'addr:housenumber': '12', 'addr:postcode': '5000', 'addr:city': 'Namur' } },
+    { type: 'way', id: 2, center: { lat: 50.47, lon: 4.87 }, tags: { shop: 'second_hand', name: 'Seconde Vie' } },
+    { type: 'node', id: 3, lat: 50.4, lon: 4.8, tags: { shop: 'charity' } }] });
+  eq('OSM : sans nom = ignoré', osm.length, 2);
+  eq('OSM : antiquaire et adresse', [osm[0].type, osm[0].adresse, osm[0].cp], ['antiquaire', 'Rue de Fer 12', '5000']);
+  eq('OSM : bâtiment → centre', [osm[1].lat, osm[1].type, osm[1].horaires], [50.47, 'seconde main', '']);
+  eq('OSM : requête rayon 10 km', /around:10000,50\.4600,4\.8600/.test(C.requeteOverpass(50.46, 4.86, 10)), true);
+  var q150 = C.requeteOverpass(50.46, 4.86, 150);
+  eq('OSM : rayon 150 km, délai allongé', [/around:150000,/.test(q150), /timeout:180/.test(q150)], [true, true]);
+  eq('OSM : friperies comprises par défaut', /"shop"="clothes"\]\["second_hand"~"\^\(yes\|only\)\$"\]/.test(q150), true);
+  var qFrip = C.requeteOverpass(50.46, 4.86, 25, ['friperie']);
+  eq('OSM : friperies seules', [/clothes/.test(qFrip), /antiques/.test(qFrip)], [true, false]);
+  eq('OSM : vêtements de seconde main → friperie', C.lireOverpass({ elements: [{ type: 'node', id: 9, lat: 50.5, lon: 4.9, tags: { shop: 'clothes', second_hand: 'only', name: 'Vintage Lou' } }] })[0].type, 'friperie');
+  eq('événement non vérifié : à reconfirmer', C.aReconfirmer({ debut: '2030-05-01' }), true);
+  eq('événement passé', C.evtPasse({ debut: '2020-05-01' }), true);
+
+  /* ---------- Rappels vers le GSM ---------- */
+  C.db.params.gsmDetail = 'neutre';
+  C.db.events = [{ id: 'g1', titre: 'Dentiste Martin', date: C.addDays(C.today(), 2), debut: '15:00', rappel: 60, rec: 'non' }];
+  C.db.factures = [{ id: 'g2', lib: 'Proximus', montant: 4999, ech: C.addDays(C.today(), 5), payee: false }];
+  C.db.tasks = [];
+  var pa = C.prochainesAlertes(30);
+  eq('GSM : rappel 1 h avant', pa[0].quand, C.addDays(C.today(), 2) + 'T14:00');
+  eq('GSM : message neutre sans titre', pa[0].texte, 'Rappel : rendez-vous à 15:00');
+  eq('GSM : facture la veille à 9 h, sans montant', [pa[1].quand, /49|€/.test(pa[1].texte)], [C.addDays(C.today(), 4) + 'T09:00', false]);
+  C.db.params.gsmDetail = 'titre';
+  eq('GSM : avec titre si demandé', /Dentiste Martin/.test(C.prochainesAlertes(30)[0].texte), true);
+
+  /* ---------- Contraste réel, lu dans les variables CSS des deux thèmes ---------- */
+  function rgb(c) { return c.match(/\d+(\.\d+)?/g).map(Number).slice(0, 3); }
+  function lum(c) {
+    return rgb(c).map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); })
+      .reduce(function (s, v, i) { return s + v * [.2126, .7152, .0722][i]; }, 0);
+  }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+  function col(v) { var p = document.createElement('i'); p.style.color = 'var(' + v + ')'; document.body.appendChild(p); var c = getComputedStyle(p).color; p.remove(); return c; }
+  function bouton(cl) { var p = document.createElement('button'); p.className = cl; document.body.appendChild(p); var s = getComputedStyle(p), r = [s.color, s.backgroundColor]; p.remove(); return r; }
+  var PAIRES = [['--ink', '--bg'], ['--ink', '--card'], ['--ink', '--bg2'], ['--ink', '--field'], ['--muted', '--bg'], ['--muted', '--card'],
+    ['--acc', '--bg'], ['--acc', '--card'], ['--lnk', '--bg'], ['--lnk', '--card'], ['--or', '--bg'], ['--or', '--card'], ['--btn-ink', '--btn'], ['--bg', '--lnk']];
+  var html = document.documentElement, avant = html.getAttribute('data-theme');
+  var t = '<table><tr><th>Thème</th><th>Texte</th><th>Fond</th><th class="num">Ratio</th><th>Seuil 4,5</th></tr>';
+  function note(th, a, b, r) {
+    if (r < 4.5) ko.push('contraste ' + th + ' ' + a + ' sur ' + b + ' = ' + r.toFixed(2)); else ok++;
+    t += '<tr><td>' + th + '</td><td>' + a + '</td><td>' + b + '</td><td class="num">' + r.toFixed(2) + '</td><td>' + (r >= 4.5 ? 'OK' : 'ÉCHEC') + '</td></tr>';
+  }
+  function op() { return +getComputedStyle(html).getPropertyValue('--motif-op'); }
+  function voile(fond) { // fond vu à travers un motif (pire cas : le trait passe juste sous le texte)
+    var a = rgb(col(fond)), m = rgb(col('--motif')), o = op();
+    return 'rgb(' + a.map(function (v, i) { return v * (1 - o) + m[i] * o; }).join(',') + ')';
+  }
+  ['light', 'sepia', 'dark'].forEach(function (th) {
+    html.setAttribute('data-theme', th);
+    PAIRES.forEach(function (p) { note(th, p[0], p[1], ratio(col(p[0]), col(p[1]))); });
+    ['--ink', '--muted', '--acc', '--lnk', '--or'].forEach(function (c) { note(th, c, '--bg sous un motif (' + op() + ')', ratio(col(c), voile('--bg'))); });
+    ['b', 'b b2'].forEach(function (cl) { var c = bouton(cl); note(th, 'bouton .' + cl.replace(' ', '.'), '', ratio(c[0], c[1])); });
+  });
+  ['tb-btn tb-font', 'tb-btn tb-home', 'tb-btn tb-theme'].forEach(function (cl) { var c = bouton(cl); note('tous', cl, '', ratio(c[0], c[1])); });
+  html.setAttribute('data-theme', avant);
+
+  document.getElementById('res').innerHTML = '<p class="big">' + ok + ' contrôles réussis, ' + ko.length + ' échec(s)</p>' +
+    (ko.length ? '<ul class="alertes">' + ko.map(function (k) { return '<li>' + C.esc(k) + '</li>'; }).join('') + '</ul>' : '') +
+    '<h2>Contraste mesuré</h2><div class="tbl">' + t + '</table></div>';
+  document.title = (ko.length ? 'ÉCHEC ' : 'OK ') + document.title;
+})();
+</script>
+</body>
+</html>
